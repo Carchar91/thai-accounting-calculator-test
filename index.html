@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Thai Accounting Calculator</title>
+    <link rel="stylesheet" href="./styles.css?v=20260518-v0merge2" />
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js" defer></script>
+    <script src="./app.js?v=20260518-v0merge2" defer></script>
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="brand-mark" aria-hidden="true">
+        <i data-lucide="calculator"></i>
+      </div>
+      <div class="header-copy">
+        <h1>Thai Accounting Cost Estimate</h1>
+        <p class="header-note">
+          Answer a few questions to see the likely monthly and annual cost. Prices are in USD, Thai VAT is shown separately, and THB is only a reference.
+        </p>
+      </div>
+      <div class="header-metrics" aria-label="Calculator assumptions">
+        <div>
+          <span class="metric-label">Service VAT</span>
+          <strong>7%</strong>
+        </div>
+        <label class="metric-input">
+          <span class="metric-label">THB / USD</span>
+          <input id="fxRate" type="text" value="32" inputmode="decimal" />
+        </label>
+      </div>
+    </header>
+
+    <main class="app-shell">
+      <nav class="flow-nav" aria-label="Calculator sections">
+        <button type="button" data-step="0" aria-current="step" aria-label="Open monthly accounting step">
+          <span class="step-dot">1</span>
+          <span class="step-label">Monthly</span>
+        </button>
+        <button type="button" data-step="1" aria-label="Open year-end step">
+          <span class="step-dot">2</span>
+          <span class="step-label">Year-end</span>
+        </button>
+        <button type="button" data-step="2" aria-label="Open company services step">
+          <span class="step-dot">3</span>
+          <span class="step-label">Company</span>
+        </button>
+        <button type="button" data-step="3" aria-label="Open review step">
+          <span class="step-dot">4</span>
+          <span class="step-label">Review</span>
+        </button>
+      </nav>
+      <p class="flow-guidance">
+        Go step by step, or jump to any section. The estimate updates live.
+      </p>
+
+      <section class="workspace" aria-label="Calculator form">
+
+        <section class="calculator-section flow-step active" id="monthly" data-step-panel="0">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Step 1 of 4</p>
+              <h2>Monthly accounting</h2>
+            </div>
+            <label class="switch">
+              <input id="monthlyEnabled" type="checkbox" checked />
+              <span>Include monthly service</span>
+            </label>
+          </div>
+
+          <div class="process-strip" aria-label="Monthly filing map">
+            <div>
+              <strong>1</strong>
+              <span>Payments and receipts</span>
+            </div>
+            <div>
+              <strong>2</strong>
+              <span>VAT, WHT, payroll</span>
+            </div>
+            <div>
+              <strong>3</strong>
+              <span>Monthly close</span>
+            </div>
+          </div>
+
+          <div class="control-grid">
+            <label class="field">
+              <span>Business payments / receipts per month</span>
+              <input id="transactions" type="text" value="45" inputmode="numeric" />
+              <small>Count customer money in and supplier/vendor money out. Do not count bank fees, tax filings, payroll entries, or social security entries.</small>
+              <div class="price-note" id="transactionPriceNote"></div>
+            </label>
+
+            <label class="field">
+              <span>Employees / workers</span>
+              <input id="employees" type="text" value="0" inputmode="numeric" />
+              <small>If this is above zero, payroll, PND1, and social security work are added automatically.</small>
+              <div class="price-note" id="payrollPriceNote"></div>
+            </label>
+          </div>
+
+          <div class="option-list">
+            <label class="option-row">
+              <input id="vatReporting" type="checkbox" />
+              <span>
+                <strong>VAT filing</strong>
+                <small>Choose this if the company is VAT registered and needs monthly PP.30 filing.</small>
+              </span>
+              <em class="price-impact" data-price-usd="100" data-price-period="/mo"></em>
+            </label>
+
+            <label class="option-row">
+              <input id="vendorWht" type="checkbox" />
+              <span>
+                <strong>Withholding tax on payments</strong>
+                <small>Choose this if the company pays contractors, rent, service providers, or other payments where WHT may apply.</small>
+              </span>
+              <em class="price-impact" data-price-usd="100" data-price-period="/mo"></em>
+            </label>
+          </div>
+
+          <details class="manager-box">
+            <summary>Manager controls</summary>
+            <label class="option-row compact">
+              <input id="rushHandling" type="checkbox" />
+              <span>
+                <strong>Rush / late documents</strong>
+                <small>Adds 30% to monthly accounting before VAT.</small>
+              </span>
+              <em class="price-impact" id="rushPriceNote">+30%</em>
+            </label>
+          </details>
+
+          <div class="insight-panel" id="monthlyInsights" aria-live="polite"></div>
+        </section>
+
+        <section class="calculator-section flow-step" id="annual" data-step-panel="1">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Step 2 of 4</p>
+              <h2>Year-end report and audit</h2>
+            </div>
+            <label class="switch">
+              <input id="annualEnabled" type="checkbox" />
+              <span>Include year-end work</span>
+            </label>
+          </div>
+
+          <div class="control-grid">
+            <label class="field">
+              <span>Fiscal years to close</span>
+              <input id="fiscalYears" type="text" value="1" inputmode="numeric" />
+              <small>Use more than one if previous years are still not closed.</small>
+              <div class="price-note" id="yearEndPriceNote"></div>
+            </label>
+
+            <label class="field">
+              <span>Total revenue for the year</span>
+              <select id="revenueBand">
+                <option value="zero">Zero income</option>
+                <option value="up_to_1m">Up to 1 million THB</option>
+                <option value="1m_to_5m">1+ million to 5 million THB</option>
+                <option value="5m_to_10m">5+ million to 10 million THB</option>
+                <option value="10m_to_15m">10+ million to 15 million THB</option>
+                <option value="15m_to_20m">15+ million to 20 million THB</option>
+                <option value="20m_to_30m">20+ million to 30 million THB</option>
+                <option value="30m_to_50m">30+ million to 50 million THB</option>
+                <option value="50m_to_70m">50+ million to 70 million THB</option>
+                <option value="70m_to_100m">70+ million to 100 million THB</option>
+                <option value="100m_to_200m">100+ million to 200 million THB</option>
+                <option value="200m_to_300m">200+ million to 300 million THB</option>
+                <option value="more_than_300m">More than 300 million THB</option>
+              </select>
+              <small>This sets the annual audit price band.</small>
+              <div class="price-note" id="auditPriceNote"></div>
+            </label>
+          </div>
+
+          <div class="option-list">
+            <label class="option-row">
+              <input id="catchUpNeeded" type="checkbox" />
+              <span>
+                <strong>Books were not maintained properly</strong>
+                <small>Add this when past bookkeeping is missing, messy, or needs reconstruction before audit.</small>
+              </span>
+              <em class="price-impact" data-price-usd="1000" data-price-period="/year" data-price-mode="from"></em>
+            </label>
+          </div>
+
+          <label class="field inline-field" id="backlogYearsField">
+            <span>Backlog years needing catch-up</span>
+            <input id="backlogYears" type="text" value="1" inputmode="numeric" />
+            <div class="price-note" id="catchUpPriceNote"></div>
+          </label>
+
+          <div class="insight-panel" id="annualInsights" aria-live="polite"></div>
+        </section>
+
+        <section class="calculator-section flow-step" id="corporate" data-step-panel="2">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Step 3 of 4</p>
+              <h2>Company services</h2>
+            </div>
+          </div>
+
+          <div class="service-columns">
+            <fieldset class="service-set">
+              <legend>Setup and office</legend>
+              <label><input data-corporate="incorporation" type="checkbox" /><span>Company incorporation</span><em class="price-impact" data-price-usd="2000"></em></label>
+              <label><input data-corporate="registeredOffice" type="checkbox" /><span>Registered office</span><em class="price-impact" data-price-usd="2000" data-price-period="/year" data-price-mode="from"></em></label>
+              <label><input data-corporate="virtualOffice" type="checkbox" /><span>Virtual office assistance</span><em class="price-impact" data-price-usd="1000" data-price-period="/year"></em></label>
+            </fieldset>
+
+            <fieldset class="service-set">
+              <legend>Review and changes</legend>
+              <label><input id="companyReview" type="checkbox" /><span>Company review</span><em class="price-impact" data-price-usd="1000"></em></label>
+              <label class="indent"><input id="reviewFinancial" type="checkbox" /><span>Financial add-on</span><em class="price-impact" data-price-usd="500"></em></label>
+              <label class="indent"><input id="reviewEnglish" type="checkbox" /><span>English version add-on</span><em class="price-impact" data-price-usd="500"></em></label>
+              <label><input data-corporate="structuralChange" type="checkbox" /><span>Directors / shareholders change</span><em class="price-impact" data-price-usd="800"></em></label>
+            </fieldset>
+
+            <fieldset class="service-set">
+              <legend>Documents and legalization</legend>
+              <label class="field slim">
+                <span>Legalization route</span>
+                <select id="legalizationRoute">
+                  <option value="none">No legalization service</option>
+                  <option value="corporateDocs">Corporate documents</option>
+                  <option value="certifiedTranslation">Certified translation</option>
+                  <option value="notarizedTranslation">Notarized translation</option>
+                  <option value="fullLegalization">Full legalization package</option>
+                  <option value="mofaReady">MOFA + local consulate for ready documents</option>
+                  <option value="nonStandard">Non-standard embassy / consular route</option>
+                </select>
+                <div class="price-note" id="legalizationPriceNote"></div>
+              </label>
+              <label><input data-corporate="taxResidency" type="checkbox" /><span>Tax residency certificate</span><em class="price-impact" data-price-usd="400"></em></label>
+            </fieldset>
+          </div>
+
+          <div class="insight-panel muted">
+            Full legalization is treated as its own route. If documents are already ready, use the narrower MOFA + local consulate option instead.
+          </div>
+
+          <div class="subsection-heading">
+            <p class="eyebrow">Optional advisory</p>
+            <h3>Advisory services</h3>
+            <p>Use this only when the client also needs strategic, bank, or compliance support.</p>
+          </div>
+
+          <div class="service-columns two">
+            <fieldset class="service-set">
+              <legend>Business strategy</legend>
+              <label><input data-consulting="reduceCosts" type="checkbox" /><span>Reduce costs</span><em class="price-impact" data-price-usd="2000" data-price-mode="from"></em></label>
+              <label><input data-consulting="newMarket" type="checkbox" /><span>New market entry</span><em class="price-impact" data-price-usd="5000"></em></label>
+              <label><input data-consulting="dueDiligence" type="checkbox" /><span>Due diligence</span><em class="price-impact" data-price-usd="2000" data-price-mode="from"></em></label>
+              <label><input data-consulting="structureStrategy" type="checkbox" /><span>Structure and strategy</span><em class="price-impact" data-price-usd="3000"></em></label>
+            </fieldset>
+
+            <fieldset class="service-set">
+              <legend>Bank and compliance</legend>
+              <label><input data-consulting="bankUrgent" type="checkbox" /><span>Urgent stuck payment issue</span><em class="price-impact" data-price-usd="500"></em></label>
+              <label><input data-consulting="bankComplex" type="checkbox" /><span>Complex bank / compliance case</span><em class="price-impact custom">Custom quote</em></label>
+            </fieldset>
+          </div>
+        </section>
+
+        <section class="calculator-section flow-step" id="review" data-step-panel="3">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Step 4 of 4</p>
+              <h2>Review your estimate</h2>
+            </div>
+          </div>
+
+          <div class="review-grid">
+            <div class="review-total-card">
+              <span>Monthly service</span>
+              <strong id="reviewMonthlyTotal">$0</strong>
+              <small id="reviewMonthlyNote">THB 0 reference</small>
+            </div>
+            <div class="review-total-card accent">
+              <span>One-time / annual work</span>
+              <strong id="reviewProjectTotal">$0</strong>
+              <small id="reviewProjectNote">THB 0 reference</small>
+            </div>
+          </div>
+
+          <div class="review-alert" id="reviewAlert"></div>
+
+          <div class="review-actions">
+            <button id="reviewQuoteButton" class="primary-button" type="button">
+              <i data-lucide="send"></i>
+              <span>Request final quote</span>
+            </button>
+            <button id="reviewDetailsButton" class="secondary-button" type="button">
+              <i data-lucide="list-tree"></i>
+              <span>Show estimate details</span>
+            </button>
+          </div>
+        </section>
+
+        <div class="step-controls" aria-label="Step navigation">
+          <button id="stepBack" class="secondary-button" type="button">
+            <i data-lucide="arrow-left"></i>
+            <span>Back</span>
+          </button>
+          <div class="step-status">
+            <strong id="stepStatus">Step 1 of 4</strong>
+            <span id="stepHint">Monthly accounting</span>
+          </div>
+          <button id="stepSkip" class="secondary-button" type="button">
+            <i data-lucide="skip-forward"></i>
+            <span>Skip / not needed</span>
+          </button>
+          <button id="stepNext" class="primary-button" type="button">
+            <span>Next: Year-end</span>
+            <i data-lucide="arrow-right"></i>
+          </button>
+        </div>
+      </section>
+
+      <aside class="estimate-panel" aria-label="Estimate summary">
+        <div class="summary-head">
+          <div>
+            <p class="eyebrow">Live estimate</p>
+            <h2>Your estimate</h2>
+          </div>
+          <button id="resetButton" class="icon-button" type="button" title="Reset calculator" aria-label="Reset calculator">
+            <i data-lucide="rotate-ccw"></i>
+          </button>
+        </div>
+
+        <div class="total-box">
+          <span>Monthly service</span>
+          <strong id="monthlyGrand">$0</strong>
+          <small id="monthlyGrandThb">THB 0 reference</small>
+        </div>
+
+        <div class="total-box accent">
+          <span>One-time / annual work</span>
+          <strong id="projectGrand">$0</strong>
+          <small id="projectGrandThb">THB 0 reference</small>
+        </div>
+
+        <details class="estimate-details">
+          <summary>
+            <span>Estimate details</span>
+            <i data-lucide="chevron-down"></i>
+          </summary>
+          <div id="summaryBlocks" class="summary-blocks"></div>
+        </details>
+
+        <div class="quote-actions">
+          <button id="copySummary" class="primary-button" type="button">
+            <i data-lucide="copy"></i>
+            <span>Copy this estimate</span>
+          </button>
+          <p id="copyStatus" role="status" aria-live="polite"></p>
+        </div>
+
+        <form class="quote-form" id="quoteForm">
+          <div class="quote-form-head">
+            <p class="eyebrow">Next step</p>
+            <h3>Request final quote</h3>
+            <p>Send the estimate with contact details so the scope can be checked and confirmed.</p>
+          </div>
+
+          <label class="quote-field">
+            <span>Name</span>
+            <input id="contactName" type="text" autocomplete="name" placeholder="Your name" />
+          </label>
+
+          <label class="quote-field">
+            <span>Email</span>
+            <input id="contactEmail" type="email" autocomplete="email" placeholder="name@example.com" />
+          </label>
+
+          <label class="quote-field">
+            <span>WhatsApp / phone</span>
+            <input id="contactWhatsapp" type="tel" autocomplete="tel" placeholder="+66..." />
+          </label>
+
+          <label class="quote-field">
+            <span>Company</span>
+            <input id="contactCompany" type="text" autocomplete="organization" placeholder="Company name" />
+          </label>
+
+          <label class="quote-field">
+            <span>Anything we should know?</span>
+            <textarea id="contactNote" rows="3" placeholder="Short context, deadline, or special situation"></textarea>
+          </label>
+
+          <p class="quote-disclaimer">
+            This is an estimate. Final quote is confirmed after document and scope review.
+          </p>
+
+          <button id="requestQuote" class="primary-button" type="submit">
+            <i data-lucide="send"></i>
+            <span>Prepare quote request</span>
+          </button>
+          <p id="quoteStatus" role="status" aria-live="polite"></p>
+          <textarea id="quoteOutput" class="quote-output" rows="8" readonly hidden></textarea>
+        </form>
+      </aside>
+    </main>
+  </body>
+</html>
