@@ -233,6 +233,15 @@ button {
   background: #f9fbfc;
 }
 
+.flow-nav button:focus-visible {
+  outline: none;
+}
+
+.flow-nav button:focus-visible .step-dot {
+  outline: 3px solid rgba(15, 140, 130, 0.22);
+  outline-offset: 3px;
+}
+
 .flow-nav button.complete::before {
   background: var(--teal);
 }
@@ -391,6 +400,15 @@ input[type="checkbox"] {
   background: #fff8ef;
 }
 
+.review-total-card.highlight {
+  border-color: #9bcfc6;
+  background: #eaf7f4;
+}
+
+.review-total-card.wide {
+  grid-column: 1 / -1;
+}
+
 .review-total-card span {
   color: var(--muted);
   font-size: 13px;
@@ -427,6 +445,7 @@ input[type="checkbox"] {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
+  margin-bottom: 14px;
 }
 
 .control-grid {
@@ -494,6 +513,15 @@ button:focus-visible {
 .inline-field {
   max-width: 360px;
   margin-bottom: 16px;
+}
+
+.nested-field {
+  max-width: 520px;
+  margin: -2px 0 14px 30px;
+  padding: 12px;
+  border: 1px dashed #cbd8de;
+  border-radius: var(--radius);
+  background: #fbfcfd;
 }
 
 .slim {
@@ -693,7 +721,16 @@ button:focus-visible {
 .service-set label:not(.field) > span {
   grid-column: 2;
   grid-row: 1;
+  display: grid;
+  gap: 3px;
   min-width: 0;
+}
+
+.service-set label:not(.field) > span small {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
 }
 
 .service-set label:not(.field) > .price-impact {
@@ -706,6 +743,19 @@ button:focus-visible {
 .service-set label.indent {
   padding-left: 28px;
   color: var(--muted);
+}
+
+.service-set label:has(input:disabled) {
+  opacity: 0.58;
+}
+
+.service-set label.field.indent {
+  margin-top: -4px;
+  margin-left: 30px;
+  min-height: 0;
+  padding: 12px;
+  border-style: dashed;
+  box-shadow: none;
 }
 
 .estimate-panel {
@@ -736,6 +786,11 @@ button:focus-visible {
 
 .total-box.accent {
   background: #f6f8fa;
+}
+
+.total-box.highlight {
+  border: 1px solid #9bcfc6;
+  background: #eaf7f4;
 }
 
 .total-box span {
@@ -791,6 +846,10 @@ button:focus-visible {
 
 .estimate-details .summary-blocks {
   padding: 0 10px 10px;
+}
+
+.wide-estimate-details {
+  margin-top: 14px;
 }
 
 .summary-card {

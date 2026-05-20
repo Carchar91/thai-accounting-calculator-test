@@ -1,17 +1,5 @@
 const VAT_RATE = 0.07;
 
-const MONTHLY_BANDS = [
-  { min: 1, max: 50, thb: 15000, usd: 469, label: "1-50 transactions" },
-  { min: 51, max: 100, thb: 20000, usd: 625, label: "51-100 transactions" },
-  { min: 101, max: 150, thb: 25000, usd: 781, label: "101-150 transactions" },
-  { min: 151, max: 200, thb: 30000, usd: 938, label: "151-200 transactions" },
-  { min: 201, max: 300, thb: 40000, usd: 1250, label: "201-300 transactions" },
-  { min: 301, max: 400, thb: 50000, usd: 1563, label: "301-400 transactions" },
-  { min: 401, max: 600, thb: 65000, usd: 2031, label: "401-600 transactions" },
-  { min: 601, max: 800, thb: 75000, usd: 2344, label: "601-800 transactions" },
-  { min: 801, max: 1000, thb: 90000, usd: 2813, label: "801-1,000 transactions" },
-];
-
 const AUDIT_BANDS = {
   zero: { label: "Zero income", thb: 25000, usd: 781, mode: "fixed" },
   up_to_1m: { label: "Up to 1 million THB", thb: 30000, usd: 938, mode: "fixed" },
@@ -29,28 +17,43 @@ const AUDIT_BANDS = {
 };
 
 const CORPORATE_SERVICES = {
-  incorporation: { label: "Company incorporation", usd: 2000, mode: "fixed", note: "Turnkey setup" },
-  registeredOffice: { label: "Registered office", usd: 2000, mode: "from", note: "Annual service" },
-  virtualOffice: { label: "Virtual office assistance", usd: 1000, mode: "fixed", note: "Annual service" },
-  structuralChange: { label: "Directors / shareholders change", usd: 800, mode: "fixed" },
-  taxResidency: { label: "Tax residency certificate: English request", usd: 400, mode: "fixed" },
+  incorporation: { label: "Company incorporation", usd: 2000, mode: "from", note: "Base company setup", cadence: "oneTime" },
+  incorporationVat: { label: "VAT registration after incorporation", usd: 300, mode: "fixed", cadence: "oneTime" },
+  incorporationSocialSecurity: { label: "Social Security registration after incorporation", usd: 300, mode: "fixed", cadence: "oneTime" },
+  directorChange: { label: "Director change", usd: 300, mode: "fixed", cadence: "oneTime" },
+  shareholderNoShareChange: { label: "Shareholder change without share structure change", usd: 300, mode: "fixed", cadence: "oneTime" },
+  shareholderStructureChange: { label: "Shareholder change with share structure change", usd: 500, mode: "fixed", cadence: "oneTime" },
+  addressChangeNonVat: { label: "Registered address change: non-VAT company", usd: 300, mode: "fixed", cadence: "oneTime" },
+  addressChangeVat: { label: "Registered address change: VAT registered company", usd: 1000, mode: "fixed", cadence: "oneTime" },
 };
 
-const LEGALIZATION_ROUTES = {
-  corporateDocs: { label: "Corporate documents", usd: 300, mode: "from" },
-  certifiedTranslation: { label: "Certified translation", usd: 300, mode: "from" },
-  notarizedTranslation: { label: "Notarized translation", usd: 500, mode: "from" },
-  fullLegalization: { label: "Full legalization package", usd: 2000, mode: "from" },
-  mofaReady: { label: "MOFA + local consulate for ready documents", usd: 400, mode: "fixed" },
-  nonStandard: { label: "Non-standard embassy / consular route", usd: 0, mode: "custom" },
+const OFFICE_PRICES = {
+  registered: {
+    annual: { label: "Registered office: annual contract", usd: 6000, mode: "from", cadence: "yearly", note: "$500/mo effective. Small room / basic registered office starting price." },
+    short: { label: "Registered office: contract under 1 year", usd: 700, mode: "from", cadence: "monthly", note: "$700/mo when not on annual contract." },
+  },
+  virtual: {
+    annual: { label: "Virtual office: annual contract", usd: 3600, mode: "from", cadence: "yearly", note: "$300/mo effective on annual contract." },
+    short: { label: "Virtual office: contract under 1 year", usd: 350, mode: "from", cadence: "monthly", note: "$350/mo when not on annual contract." },
+  },
+};
+
+const DOCUMENT_SERVICES = {
+  fullPackage: { label: "Thai company full document package", usd: 300, mode: "fixed", note: "Filed financials, shareholder list, memorandum, certificate, affidavit, and available public company documents.", cadence: "oneTime" },
+  certifiedTranslation: { label: "Certified translator translation", usd: 300, mode: "fixed", cadence: "oneTime" },
+  notarizedTranslation: { label: "Notary translation / notarized document support", usd: 500, mode: "fixed", cadence: "oneTime" },
+  countryLegalization: { label: "Country legalization via consulate", usd: 1700, mode: "from", note: "Consulate fees and route vary by country.", cadence: "oneTime" },
+  taxResidenceLegalization: { label: "Tax residency certificate consulate legalization", usd: 400, mode: "fixed", cadence: "oneTime" },
+  deepCompanyCheck: { label: "Deep company document check and AI-assisted public-source analysis", usd: 2000, mode: "fixed", note: "For disputes, counterparty checks, journalism, and deeper official/public-source review.", cadence: "oneTime" },
 };
 
 const CONSULTING_SERVICES = {
-  reduceCosts: { label: "Reduce costs", usd: 2000, mode: "from", note: "5-10 working days" },
-  newMarket: { label: "New market entry", usd: 5000, mode: "fixed", note: "7-14 working days" },
-  dueDiligence: { label: "Due diligence", usd: 2000, mode: "from", note: "5-30 working days" },
-  structureStrategy: { label: "Structure and strategy", usd: 3000, mode: "fixed", note: "3-7 working days" },
-  bankUrgent: { label: "Urgent stuck payment issue", usd: 500, mode: "fixed", note: "1 working day" },
+  reduceCosts: { label: "Reduce costs", usd: 2000, mode: "from", note: "Find unnecessary compliance, accounting, and operational spend and turn it into a practical cost-reduction plan.", cadence: "oneTime" },
+  newMarket: { label: "New market entry", usd: 5000, mode: "fixed", note: "Market, tax, entity, banking, and compliance path before entering Thailand or a new segment.", cadence: "oneTime" },
+  dueDiligence: { label: "Due diligence", usd: 2000, mode: "from", note: "Corporate check before acquisition, partner onboarding, investment, supplier risk, or counterparty exposure.", cadence: "oneTime" },
+  structureStrategy: { label: "Structure and strategy", usd: 3000, mode: "fixed", note: "Practical structure map for shareholders, activities, tax exposure, approvals, banking, and next actions.", cadence: "oneTime" },
+  bankUrgent: { label: "Urgent stuck payment issue", usd: 500, mode: "fixed", note: "Payment frozen, blocked, or held by bank/compliance.", cadence: "oneTime" },
+  bankSmall: { label: "Bank login, activation, or small issue negotiation", usd: 300, mode: "fixed", note: "Non-stuck-payment support such as login details, activation, small account issues, or bank follow-up.", cadence: "oneTime" },
   bankComplex: { label: "Complex bank / compliance case", usd: 0, mode: "custom" },
 };
 
@@ -128,8 +131,8 @@ function totalWithVat(subtotal) {
   return subtotal + vatOf(subtotal);
 }
 
-function line(label, usd, mode = "fixed", note = "") {
-  return { label, usd, mode, note };
+function line(label, usd, mode = "fixed", note = "", cadence = "oneTime") {
+  return { label, usd, mode, note, cadence };
 }
 
 function emptyBlock(title) {
@@ -152,9 +155,31 @@ function makeBlock(title, lines, customItems = []) {
   };
 }
 
+function transactionRangeLabel(blocks) {
+  if (blocks <= 1) return "0-50 transactions";
+  const min = (blocks - 1) * 50 + 1;
+  const max = blocks * 50;
+  return `${min}-${max} transactions`;
+}
+
 function getMonthlyBand(transactions) {
   if (transactions > 1000) return null;
-  return MONTHLY_BANDS.find((band) => transactions >= band.min && transactions <= band.max) || MONTHLY_BANDS[0];
+  const blocks = Math.max(1, Math.ceil(Math.max(0, transactions) / 50));
+  return {
+    blocks,
+    usd: 300 + (blocks - 1) * 100,
+    label: transactionRangeLabel(blocks),
+  };
+}
+
+function transactionFee(count) {
+  return Math.max(1, Math.ceil(Math.max(0, count) / 50)) * 100;
+}
+
+function setPriceImpact(selector, usd, { mode = "fixed", period = "" } = {}) {
+  const element = $(selector);
+  if (!element) return;
+  element.innerHTML = priceImpactMarkup(usd, { mode, period });
 }
 
 function renderPriceBadges() {
@@ -175,22 +200,36 @@ function setPriceNote(selector, text, custom = false) {
 }
 
 function renderDynamicPriceNotes() {
-  const transactions = sanitizeInt($("#transactions").value, 1, 100000);
+  const transactions = sanitizeInt($("#transactions").value, 0, 100000);
   const employees = sanitizeInt($("#employees").value, 0, 10000);
   const fiscalYears = sanitizeInt($("#fiscalYears").value, 1, 5);
   const backlogYears = sanitizeInt($("#backlogYears").value, 1, 5);
+  const vatTransactions = sanitizeInt($("#vatTransactions").value, 0, 100000);
+  const whtTransactions = sanitizeInt($("#whtTransactions").value, 0, 100000);
   const monthlyBand = getMonthlyBand(transactions);
   const auditBand = AUDIT_BANDS[$("#revenueBand").value] || AUDIT_BANDS.zero;
-  const route = LEGALIZATION_ROUTES[$("#legalizationRoute").value];
+  const registeredOffice = OFFICE_PRICES.registered[$("#registeredOfficeContract").value] || OFFICE_PRICES.registered.annual;
+  const virtualOffice = OFFICE_PRICES.virtual[$("#virtualOfficeContract").value] || OFFICE_PRICES.virtual.annual;
+  const taxResidenceQuantity = sanitizeInt($("#taxResidenceQuantity").value, 0, 100);
 
   if (monthlyBand) {
     setPriceNote(
       "#transactionPriceNote",
-      `Monthly base: ${priceImpactText(monthlyBand.usd, { period: "/mo" })}`,
+      `Base: ${priceImpactText(monthlyBand.usd, { period: "/mo" })}`,
     );
   } else {
     setPriceNote("#transactionPriceNote", "Monthly base: Custom quote above 1,000 transactions", true);
   }
+
+  setPriceNote(
+    "#vatPriceNote",
+    `VAT filing: ${priceImpactText(transactionFee(vatTransactions), { period: "/mo" })}`,
+  );
+
+  setPriceNote(
+    "#whtPriceNote",
+    `WHT filing: ${priceImpactText(transactionFee(whtTransactions), { period: "/mo" })}`,
+  );
 
   if (employees > 0) {
     const blocks = Math.ceil(employees / 5);
@@ -223,23 +262,30 @@ function renderDynamicPriceNotes() {
     `Catch-up: ${priceImpactText(backlogYears * 1000, { mode: "from" })}`,
   );
 
-  if (!route) {
-    setPriceNote("#legalizationPriceNote", "Selected route: $0");
-  } else if (route.mode === "custom") {
-    setPriceNote("#legalizationPriceNote", "Selected route: Custom quote", true);
+  setPriceImpact("#registeredOfficePrice", registeredOffice.usd, {
+    mode: registeredOffice.mode,
+    period: registeredOffice.cadence === "monthly" ? "/mo" : "/year",
+  });
+  setPriceImpact("#virtualOfficePrice", virtualOffice.usd, {
+    mode: virtualOffice.mode,
+    period: virtualOffice.cadence === "monthly" ? "/mo" : "/year",
+  });
+
+  if (taxResidenceQuantity > 0) {
+    const certificateFee = taxResidenceQuantity * 400;
+    setPriceNote("#taxResidencePriceNote", `Tax residency certificate: ${priceImpactText(certificateFee)}`);
   } else {
-    setPriceNote(
-      "#legalizationPriceNote",
-      `Selected route: ${priceImpactText(route.usd, { mode: route.mode })}`,
-    );
+    setPriceNote("#taxResidencePriceNote", "Tax residency certificate: $0 until quantity is added");
   }
 }
 
 function calculateMonthly() {
   if (!checked("#monthlyEnabled")) return emptyBlock("Monthly accounting");
 
-  const transactions = sanitizeInt($("#transactions").value, 1, 100000);
+  const transactions = sanitizeInt($("#transactions").value, 0, 100000);
   const employees = sanitizeInt($("#employees").value, 0, 10000);
+  const vatTransactions = sanitizeInt($("#vatTransactions").value, 0, 100000);
+  const whtTransactions = sanitizeInt($("#whtTransactions").value, 0, 100000);
   const band = getMonthlyBand(transactions);
   const lines = [];
   const customItems = [];
@@ -250,7 +296,8 @@ function calculateMonthly() {
         `Monthly accounting base: ${band.label}`,
         band.usd,
         "fixed",
-        `${thbMoney.format(band.thb)} before VAT source band`,
+        "$300/mo for 0-50 transactions, then +$100/mo per additional 50 transactions",
+        "monthly",
       ),
     );
   } else {
@@ -258,11 +305,27 @@ function calculateMonthly() {
   }
 
   if (checked("#vatReporting")) {
-    lines.push(line("VAT filing: PP.30", 100, "fixed", "Monthly VAT reporting"));
+    lines.push(
+      line(
+        `VAT filing: PP.30 for ${vatTransactions} VAT transaction${vatTransactions === 1 ? "" : "s"}`,
+        transactionFee(vatTransactions),
+        "fixed",
+        "$100/mo per 1-50 VAT transactions, minimum $100 when enabled",
+        "monthly",
+      ),
+    );
   }
 
   if (checked("#vendorWht")) {
-    lines.push(line("Withholding tax on payments: PND3 / PND53", 100, "fixed", "Vendor, contractor, rent, or taxable service payments"));
+    lines.push(
+      line(
+        `Withholding tax on payments: ${whtTransactions} local payment${whtTransactions === 1 ? "" : "s"}`,
+        transactionFee(whtTransactions),
+        "fixed",
+        "PND3/PND53 for local payments, dividends, vendors, contractors, rent, and taxable services. Employee salary WHT is excluded.",
+        "monthly",
+      ),
+    );
   }
 
   if (employees > 0) {
@@ -273,6 +336,7 @@ function calculateMonthly() {
         payrollBlocks * 100,
         "fixed",
         "Each block covers up to 5 workers",
+        "monthly",
       ),
     );
   }
@@ -280,7 +344,7 @@ function calculateMonthly() {
   const rushEnabled = checked("#rushHandling") && lines.length > 0;
   if (rushEnabled) {
     const rushBase = lines.reduce((sum, item) => sum + item.usd, 0);
-    lines.push(line("Rush / late documents surcharge", Math.round(rushBase * 0.3), "fixed", "Internal manager flag"));
+    lines.push(line("Rush / late documents surcharge", Math.round(rushBase * 0.3), "fixed", "Internal manager flag", "monthly"));
   }
 
   return makeBlock("Monthly accounting", lines, customItems);
@@ -299,6 +363,7 @@ function calculateAnnual() {
       800 * fiscalYears,
       "from",
       "Accounting report / financial statements",
+      "yearly",
     ),
   ];
   const customItems = [];
@@ -312,6 +377,7 @@ function calculateAnnual() {
         auditBand.usd * fiscalYears,
         "fixed",
         `${thbMoney.format(auditBand.thb)} before VAT per fiscal year`,
+        "yearly",
       ),
     );
   }
@@ -323,6 +389,7 @@ function calculateAnnual() {
         backlogYears * 1000,
         "from",
         "Review / reconstruction before year-end work",
+        "yearly",
       ),
     );
   }
@@ -337,27 +404,73 @@ function calculateCorporate() {
   $$("[data-corporate]").forEach((input) => {
     if (!input.checked) return;
     const service = CORPORATE_SERVICES[input.dataset.corporate];
-    if (service) lines.push(line(service.label, service.usd, service.mode, service.note || ""));
+    if (service) lines.push(line(service.label, service.usd, service.mode, service.note || "", service.cadence || "oneTime"));
   });
 
+  if (checked("#registeredOffice")) {
+    const service = OFFICE_PRICES.registered[$("#registeredOfficeContract").value] || OFFICE_PRICES.registered.annual;
+    lines.push(line(service.label, service.usd, service.mode, service.note, service.cadence));
+  }
+
+  if (checked("#virtualOffice")) {
+    const service = OFFICE_PRICES.virtual[$("#virtualOfficeContract").value] || OFFICE_PRICES.virtual.annual;
+    lines.push(line(service.label, service.usd, service.mode, service.note, service.cadence));
+  }
+
   if (checked("#companyReview")) {
-    lines.push(line("Company review", 1000, "fixed", "Base review"));
+    lines.push(line("Company structural review", 1000, "fixed", "Existing/new company structure, Thai shareholder/nominee risk, business activities, and cleanup opportunities.", "oneTime"));
     if (checked("#reviewFinancial")) {
-      lines.push(line("Company review: financial add-on", 500, "fixed"));
+      lines.push(line("Company review: financial add-on", 500, "fixed", "Filed years, DBD/Revenue Department status, submitted financials, and visible financial condition.", "oneTime"));
     }
     if (checked("#reviewEnglish")) {
-      lines.push(line("Company review: English version add-on", 500, "fixed"));
+      lines.push(line("Company review: English version add-on", 500, "fixed", "", "oneTime"));
     }
   }
 
-  const route = $("#legalizationRoute").value;
-  if (route !== "none") {
-    const service = LEGALIZATION_ROUTES[route];
-    if (service?.mode === "custom") {
-      customItems.push(service.label);
-    } else if (service) {
-      lines.push(line(service.label, service.usd, service.mode));
+  if (checked("#docFullPackage")) {
+    const service = DOCUMENT_SERVICES.fullPackage;
+    lines.push(line(service.label, service.usd, service.mode, service.note, service.cadence));
+  }
+  if (checked("#docCertifiedTranslation")) {
+    const service = DOCUMENT_SERVICES.certifiedTranslation;
+    lines.push(line(service.label, service.usd, service.mode, service.note || "", service.cadence));
+  }
+  if (checked("#docNotarizedTranslation")) {
+    const service = DOCUMENT_SERVICES.notarizedTranslation;
+    lines.push(line(service.label, service.usd, service.mode, service.note || "", service.cadence));
+  }
+  if (checked("#docCountryLegalization")) {
+    const service = DOCUMENT_SERVICES.countryLegalization;
+    lines.push(line(service.label, service.usd, service.mode, service.note || "", service.cadence));
+  }
+
+  const taxResidenceQuantity = sanitizeInt($("#taxResidenceQuantity").value, 0, 100);
+  if (taxResidenceQuantity > 0) {
+    lines.push(
+      line(
+        `Tax residency certificate: ${taxResidenceQuantity} certificate${taxResidenceQuantity === 1 ? "" : "s"}`,
+        taxResidenceQuantity * 400,
+        "fixed",
+        "$400 per certificate",
+        "oneTime",
+      ),
+    );
+    if (checked("#taxResidenceLegalization")) {
+      lines.push(
+        line(
+          `Tax residency certificate consulate legalization: ${taxResidenceQuantity} certificate${taxResidenceQuantity === 1 ? "" : "s"}`,
+          taxResidenceQuantity * DOCUMENT_SERVICES.taxResidenceLegalization.usd,
+          "fixed",
+          "$400 per certificate",
+          "oneTime",
+        ),
+      );
     }
+  }
+
+  if (checked("#deepCompanyCheck")) {
+    const service = DOCUMENT_SERVICES.deepCompanyCheck;
+    lines.push(line(service.label, service.usd, service.mode, service.note, service.cadence));
   }
 
   return makeBlock("Corporate services", lines, customItems);
@@ -375,7 +488,7 @@ function calculateConsulting() {
       customItems.push(service.label);
       return;
     }
-    lines.push(line(service.label, service.usd, service.mode, service.note || ""));
+    lines.push(line(service.label, service.usd, service.mode, service.note || "", service.cadence || "oneTime"));
   });
 
   return makeBlock("Consulting services", lines, customItems);
@@ -403,19 +516,82 @@ function topAmountLabel({ enabled, total, from, customItems }) {
   return `${estimatePrefix}${formatUsd(total, fromPrefix)}`;
 }
 
-function projectSummaryFromBlocks([, annual, corporate, consulting]) {
-  const projectBlocks = [annual, corporate, consulting];
-  const subtotal = projectBlocks.reduce((sum, block) => sum + block.subtotal, 0);
-  const from = projectBlocks.some((block) => block.enabled && block.from);
-  const customItems = projectBlocks.flatMap((block) => block.customItems);
-  const total = subtotal + vatOf(subtotal);
+function bucketSummary(lines, customItems = []) {
+  const subtotal = lines.reduce((sum, item) => sum + item.usd, 0);
+  const vat = vatOf(subtotal);
   return {
-    enabled: projectBlocks.some((block) => block.enabled),
-    subtotal,
-    total,
-    from,
+    enabled: lines.length > 0 || customItems.length > 0,
+    lines,
     customItems,
+    subtotal,
+    vat,
+    total: subtotal + vat,
+    from: lines.some((item) => item.mode === "from"),
   };
+}
+
+function combineTotals(buckets, multiplierByCadence = {}) {
+  const total = buckets.reduce((sum, bucket) => {
+    const multiplier = multiplierByCadence[bucket.cadence] || 1;
+    return sum + bucket.total * multiplier;
+  }, 0);
+  return {
+    enabled: buckets.some((bucket) => bucket.enabled),
+    total,
+    from: buckets.some((bucket) => bucket.from),
+    customItems: buckets.flatMap((bucket) => bucket.customItems),
+  };
+}
+
+function calculateTotals(blocks) {
+  const [monthly, annual, corporate, consulting] = blocks;
+  const allLines = blocks.flatMap((block) => block.lines);
+  const monthlyBucket = bucketSummary(
+    allLines.filter((item) => item.cadence === "monthly"),
+    monthly.customItems,
+  );
+  monthlyBucket.cadence = "monthly";
+
+  const yearlyBucket = bucketSummary(
+    allLines.filter((item) => item.cadence === "yearly"),
+    annual.customItems,
+  );
+  yearlyBucket.cadence = "yearly";
+
+  const oneTimeBucket = bucketSummary(
+    allLines.filter((item) => item.cadence === "oneTime"),
+    [...corporate.customItems, ...consulting.customItems],
+  );
+  oneTimeBucket.cadence = "oneTime";
+
+  const dueNow = combineTotals([monthlyBucket, yearlyBucket, oneTimeBucket]);
+  const firstYear = {
+    enabled: dueNow.enabled,
+    total: monthlyBucket.total * 12 + yearlyBucket.total + oneTimeBucket.total,
+    from: dueNow.from,
+    customItems: dueNow.customItems,
+  };
+
+  return {
+    monthly: monthlyBucket,
+    yearly: yearlyBucket,
+    oneTime: oneTimeBucket,
+    dueNow,
+    firstYear,
+  };
+}
+
+function categoryNote(bucket, emptyText) {
+  if (bucket.total > 0) {
+    const prefix = `${bucket.customItems.length > 0 ? "Known " : ""}${bucket.from ? "From " : ""}`;
+    return formatThbFromUsd(bucket.total, prefix);
+  }
+  return bucket.customItems.length > 0 ? "Manual review required" : emptyText;
+}
+
+function setGrandTotal(amountSelector, noteSelector, bucket, emptyText) {
+  $(amountSelector).textContent = topAmountLabel(bucket);
+  $(noteSelector).textContent = categoryNote(bucket, emptyText);
 }
 
 function renderBlock(block) {
@@ -473,7 +649,7 @@ function renderBlock(block) {
 }
 
 function renderInsights(monthly, annual) {
-  const transactions = sanitizeInt($("#transactions").value, 1, 100000);
+  const transactions = sanitizeInt($("#transactions").value, 0, 100000);
   const employees = sanitizeInt($("#employees").value, 0, 10000);
   const monthlyNotes = [];
 
@@ -487,7 +663,7 @@ function renderInsights(monthly, annual) {
     monthlyNotes.push("VAT filing is added because VAT registered companies usually file PP.30 every month.");
   }
   if (checked("#vendorWht")) {
-    monthlyNotes.push("Withholding tax is added for vendor/service payments. PND3 is usually for individuals; PND53 is usually for companies.");
+    monthlyNotes.push("Withholding tax is added for local payments and dividends where PND3/PND53 may apply. Employee salary WHT is inside payroll.");
   }
   if (employees > 0) {
     monthlyNotes.push(`Payroll is added automatically because ${employees} worker${employees === 1 ? "" : "s"} were entered.`);
@@ -517,51 +693,75 @@ function renderInsights(monthly, annual) {
   `;
 }
 
+function syncDependentControls() {
+  const vatEnabled = checked("#vatReporting");
+  $("#vatTransactionsField").hidden = !vatEnabled;
+  $("#vatTransactions").disabled = !vatEnabled;
+
+  const whtEnabled = checked("#vendorWht");
+  $("#whtTransactionsField").hidden = !whtEnabled;
+  $("#whtTransactions").disabled = !whtEnabled;
+
+  const incorporationEnabled = $("input[data-corporate='incorporation']").checked;
+  ["#incorporationVatRegistration", "#incorporationSocialSecurity"].forEach((selector) => {
+    const input = $(selector);
+    input.disabled = !incorporationEnabled;
+    if (!incorporationEnabled) input.checked = false;
+  });
+
+  const registeredOfficeEnabled = checked("#registeredOffice");
+  $("#registeredOfficeContract").disabled = !registeredOfficeEnabled;
+
+  const virtualOfficeEnabled = checked("#virtualOffice");
+  $("#virtualOfficeContract").disabled = !virtualOfficeEnabled;
+
+  const companyReviewEnabled = checked("#companyReview");
+  ["#reviewFinancial", "#reviewEnglish"].forEach((selector) => {
+    const input = $(selector);
+    input.disabled = !companyReviewEnabled;
+    if (!companyReviewEnabled) input.checked = false;
+  });
+
+  const taxResidenceQuantity = sanitizeInt($("#taxResidenceQuantity").value, 0, 100);
+  $("#taxResidenceLegalization").disabled = taxResidenceQuantity === 0;
+  if (taxResidenceQuantity === 0) $("#taxResidenceLegalization").checked = false;
+}
+
 function renderSummary(blocks) {
-  const [monthly] = blocks;
-  const project = projectSummaryFromBlocks(blocks);
+  const totals = calculateTotals(blocks);
 
-  $("#monthlyGrand").textContent = topAmountLabel(monthly);
-  $("#monthlyGrandThb").textContent =
-    monthly.enabled && monthly.subtotal > 0
-      ? formatThbFromUsd(monthly.total, `${monthly.customItems.length > 0 ? "Known " : ""}${monthly.from ? "From " : ""}`)
-      : monthly.enabled
-        ? "Manual review required"
-        : "THB 0 reference";
-
-  $("#projectGrand").textContent = topAmountLabel(project);
-  $("#projectGrandThb").textContent =
-    project.total > 0
-      ? formatThbFromUsd(project.total, `${project.customItems.length > 0 ? "Known " : ""}${project.from ? "From " : ""}`)
-      : project.customItems.length > 0
-        ? "Manual review required"
-        : "THB 0 reference";
+  setGrandTotal("#monthlyGrand", "#monthlyGrandThb", totals.monthly, "No monthly service selected");
+  $("#monthlyAnnualNote").textContent =
+    totals.monthly.total > 0
+      ? `Annualized: ${topAmountLabel({ ...totals.monthly, total: totals.monthly.total * 12 })} incl. VAT`
+      : "";
+  setGrandTotal("#yearlyGrand", "#yearlyGrandThb", totals.yearly, "No yearly services selected");
+  setGrandTotal("#oneTimeGrand", "#oneTimeGrandThb", totals.oneTime, "No one-time services selected");
+  setGrandTotal("#dueNowGrand", "#dueNowGrandThb", totals.dueNow, "Nothing due yet");
+  setGrandTotal("#firstYearGrand", "#firstYearGrandThb", totals.firstYear, "Nothing selected");
 
   $("#summaryBlocks").innerHTML = blocks.map(renderBlock).join("");
   renderReview(blocks);
 }
 
 function renderReview(blocks) {
-  const [monthly] = blocks;
-  const project = projectSummaryFromBlocks(blocks);
+  const totals = calculateTotals(blocks);
   const hasStartingPrice = blocks.some((block) => block.enabled && block.from);
-  const customItems = [...monthly.customItems, ...project.customItems];
+  const customItems = totals.dueNow.customItems;
 
-  $("#reviewMonthlyTotal").textContent = topAmountLabel(monthly);
+  $("#reviewMonthlyTotal").textContent = topAmountLabel(totals.monthly);
   $("#reviewMonthlyNote").textContent =
-    monthly.enabled && monthly.total > 0
-      ? formatThbFromUsd(monthly.total, `${monthly.customItems.length > 0 ? "Known " : ""}${monthly.from ? "From " : ""}`)
-      : monthly.enabled
-        ? "Manual review required"
-        : "No monthly service selected";
-
-  $("#reviewProjectTotal").textContent = topAmountLabel(project);
-  $("#reviewProjectNote").textContent =
-    project.total > 0
-      ? formatThbFromUsd(project.total, `${project.customItems.length > 0 ? "Known " : ""}${project.from ? "From " : ""}`)
-      : project.customItems.length > 0
-        ? "Manual review required"
-        : "No annual/project work selected";
+    totals.monthly.total > 0
+      ? `${categoryNote(totals.monthly, "No monthly service selected")} | Annualized: ${topAmountLabel({ ...totals.monthly, total: totals.monthly.total * 12 })} incl. VAT`
+      : categoryNote(totals.monthly, "No monthly service selected");
+  $("#reviewYearlyTotal").textContent = topAmountLabel(totals.yearly);
+  $("#reviewYearlyNote").textContent = categoryNote(totals.yearly, "No yearly services selected");
+  $("#reviewOneTimeTotal").textContent = topAmountLabel(totals.oneTime);
+  $("#reviewOneTimeNote").textContent = categoryNote(totals.oneTime, "No one-time services selected");
+  $("#reviewDueNowTotal").textContent = topAmountLabel(totals.dueNow);
+  $("#reviewDueNowNote").textContent = `${categoryNote(totals.dueNow, "Nothing due yet")} | First month + yearly commitments + one-time work`;
+  $("#reviewFirstYearTotal").textContent = topAmountLabel(totals.firstYear);
+  $("#reviewFirstYearNote").textContent = `${categoryNote(totals.firstYear, "Nothing selected")} | Monthly services x 12 + yearly + one-time work`;
 
   const alert = $("#reviewAlert");
   alert.classList.toggle("warning", hasStartingPrice || customItems.length > 0);
@@ -667,13 +867,17 @@ function showStep(index, shouldScroll = true) {
 }
 
 function update() {
-  $("#transactions").value = sanitizeInt($("#transactions").value, 1, 100000);
+  $("#transactions").value = sanitizeInt($("#transactions").value, 0, 100000);
   $("#employees").value = sanitizeInt($("#employees").value, 0, 10000);
+  $("#vatTransactions").value = sanitizeInt($("#vatTransactions").value, 0, 100000);
+  $("#whtTransactions").value = sanitizeInt($("#whtTransactions").value, 0, 100000);
   $("#fiscalYears").value = sanitizeInt($("#fiscalYears").value, 1, 5);
   $("#backlogYears").value = sanitizeInt($("#backlogYears").value, 1, 5);
+  $("#taxResidenceQuantity").value = sanitizeInt($("#taxResidenceQuantity").value, 0, 100);
   $("#fxRate").value = getFxRate();
 
   $("#backlogYearsField").hidden = !checked("#catchUpNeeded") || !checked("#annualEnabled");
+  syncDependentControls();
   renderPriceBadges();
   renderDynamicPriceNotes();
 
@@ -695,7 +899,9 @@ function resetCalculator() {
   $("#transactions").value = 45;
   $("#employees").value = 0;
   $("#vatReporting").checked = false;
+  $("#vatTransactions").value = 50;
   $("#vendorWht").checked = false;
+  $("#whtTransactions").value = 50;
   $("#rushHandling").checked = false;
   $("#annualEnabled").checked = false;
   $("#fiscalYears").value = 1;
@@ -705,7 +911,17 @@ function resetCalculator() {
   $("#companyReview").checked = false;
   $("#reviewFinancial").checked = false;
   $("#reviewEnglish").checked = false;
-  $("#legalizationRoute").value = "none";
+  $("#registeredOffice").checked = false;
+  $("#registeredOfficeContract").value = "annual";
+  $("#virtualOffice").checked = false;
+  $("#virtualOfficeContract").value = "annual";
+  $("#docFullPackage").checked = false;
+  $("#docCertifiedTranslation").checked = false;
+  $("#docNotarizedTranslation").checked = false;
+  $("#docCountryLegalization").checked = false;
+  $("#taxResidenceQuantity").value = 0;
+  $("#taxResidenceLegalization").checked = false;
+  $("#deepCompanyCheck").checked = false;
   $("#contactName").value = "";
   $("#contactEmail").value = "";
   $("#contactWhatsapp").value = "";
@@ -741,7 +957,17 @@ function clearCurrentStepSelections() {
     $("#companyReview").checked = false;
     $("#reviewFinancial").checked = false;
     $("#reviewEnglish").checked = false;
-    $("#legalizationRoute").value = "none";
+    $("#registeredOffice").checked = false;
+    $("#registeredOfficeContract").value = "annual";
+    $("#virtualOffice").checked = false;
+    $("#virtualOfficeContract").value = "annual";
+    $("#docFullPackage").checked = false;
+    $("#docCertifiedTranslation").checked = false;
+    $("#docNotarizedTranslation").checked = false;
+    $("#docCountryLegalization").checked = false;
+    $("#taxResidenceQuantity").value = 0;
+    $("#taxResidenceLegalization").checked = false;
+    $("#deepCompanyCheck").checked = false;
     $$("[data-corporate]").forEach((input) => {
       input.checked = false;
     });
@@ -754,6 +980,16 @@ function clearCurrentStepSelections() {
 }
 
 function bindEvents() {
+  ["#fiscalYears", "#revenueBand", "#catchUpNeeded", "#backlogYears"].forEach((selector) => {
+    const element = $(selector);
+    element.addEventListener("input", () => {
+      $("#annualEnabled").checked = true;
+    });
+    element.addEventListener("change", () => {
+      $("#annualEnabled").checked = true;
+    });
+  });
+
   $$("input, select").forEach((element) => {
     element.addEventListener("input", update);
     element.addEventListener("change", update);
@@ -789,7 +1025,10 @@ function bindEvents() {
   });
 
   $("#reviewDetailsButton").addEventListener("click", () => {
-    const details = $(".estimate-details");
+    const details = $("#estimateDetailsWide");
+    if (currentStepIndex !== STEPS.length - 1) {
+      showStep(STEPS.length - 1);
+    }
     details.open = true;
     details.scrollIntoView({ behavior: "smooth", block: "start" });
   });

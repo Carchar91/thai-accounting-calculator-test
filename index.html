@@ -4,9 +4,9 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Thai Accounting Calculator</title>
-    <link rel="stylesheet" href="./styles.css?v=20260518-v0merge2" />
+    <link rel="stylesheet" href="./styles.css?v=20260520-pricing-summary" />
     <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js" defer></script>
-    <script src="./app.js?v=20260518-v0merge2" defer></script>
+    <script src="./app.js?v=20260520-pricing-summary" defer></script>
   </head>
   <body>
     <header class="app-header">
@@ -104,18 +104,32 @@
               <input id="vatReporting" type="checkbox" />
               <span>
                 <strong>VAT filing</strong>
-                <small>Choose this if the company is VAT registered and needs monthly PP.30 filing.</small>
+                <small>Choose this if the company is VAT registered and needs monthly PP.30 filing. Count only VAT-related sales/purchase transactions.</small>
               </span>
-              <em class="price-impact" data-price-usd="100" data-price-period="/mo"></em>
+              <em class="price-impact" id="vatPriceImpact" data-price-usd="100" data-price-period="/mo"></em>
+            </label>
+
+            <label class="field inline-field nested-field" id="vatTransactionsField">
+              <span>VAT transactions per month</span>
+              <input id="vatTransactions" type="text" value="50" inputmode="numeric" />
+              <small>$100/mo for 1-50 VAT transactions, then +$100/mo for each additional 50.</small>
+              <div class="price-note" id="vatPriceNote"></div>
             </label>
 
             <label class="option-row">
               <input id="vendorWht" type="checkbox" />
               <span>
                 <strong>Withholding tax on payments</strong>
-                <small>Choose this if the company pays contractors, rent, service providers, or other payments where WHT may apply.</small>
+                <small>For local payments, dividends, vendors, rent, contractors, and taxable services. Employee salary WHT is handled inside payroll, not here.</small>
               </span>
-              <em class="price-impact" data-price-usd="100" data-price-period="/mo"></em>
+              <em class="price-impact" id="whtPriceImpact" data-price-usd="100" data-price-period="/mo"></em>
+            </label>
+
+            <label class="field inline-field nested-field" id="whtTransactionsField">
+              <span>WHT / local payment transactions per month</span>
+              <input id="whtTransactions" type="text" value="50" inputmode="numeric" />
+              <small>$100/mo for 1-50 WHT/local payment transactions, then +$100/mo for each additional 50.</small>
+              <div class="price-note" id="whtPriceNote"></div>
             </label>
           </div>
 
@@ -207,40 +221,61 @@
           <div class="service-columns">
             <fieldset class="service-set">
               <legend>Setup and office</legend>
-              <label><input data-corporate="incorporation" type="checkbox" /><span>Company incorporation</span><em class="price-impact" data-price-usd="2000"></em></label>
-              <label><input data-corporate="registeredOffice" type="checkbox" /><span>Registered office</span><em class="price-impact" data-price-usd="2000" data-price-period="/year" data-price-mode="from"></em></label>
-              <label><input data-corporate="virtualOffice" type="checkbox" /><span>Virtual office assistance</span><em class="price-impact" data-price-usd="1000" data-price-period="/year"></em></label>
+              <label><input data-corporate="incorporation" type="checkbox" /><span>Company incorporation<small>Base setup for a new Thai company.</small></span><em class="price-impact" data-price-usd="2000" data-price-mode="from"></em></label>
+              <label class="indent"><input id="incorporationVatRegistration" data-corporate="incorporationVat" type="checkbox" /><span>VAT registration add-on<small>Register the new company for VAT after incorporation.</small></span><em class="price-impact" data-price-usd="300"></em></label>
+              <label class="indent"><input id="incorporationSocialSecurity" data-corporate="incorporationSocialSecurity" type="checkbox" /><span>Social Security registration add-on<small>Employer registration for payroll and social security filings.</small></span><em class="price-impact" data-price-usd="300"></em></label>
+
+              <label><input id="registeredOffice" type="checkbox" /><span>Registered office<small>Starting price for a small physical room / registered office arrangement.</small></span><em class="price-impact" id="registeredOfficePrice"></em></label>
+              <label class="field indent">
+                <span>Registered office contract</span>
+                <select id="registeredOfficeContract">
+                  <option value="annual">Annual contract: $500/mo effective, $6,000/year</option>
+                  <option value="short">Less than 1 year: $700/mo</option>
+                </select>
+              </label>
+
+              <label><input id="virtualOffice" type="checkbox" /><span>Virtual office<small>Mail/address support without a dedicated physical room.</small></span><em class="price-impact" id="virtualOfficePrice"></em></label>
+              <label class="field indent">
+                <span>Virtual office contract</span>
+                <select id="virtualOfficeContract">
+                  <option value="annual">Annual contract: $300/mo effective, $3,600/year</option>
+                  <option value="short">Less than 1 year: $350/mo</option>
+                </select>
+              </label>
             </fieldset>
 
             <fieldset class="service-set">
               <legend>Review and changes</legend>
-              <label><input id="companyReview" type="checkbox" /><span>Company review</span><em class="price-impact" data-price-usd="1000"></em></label>
-              <label class="indent"><input id="reviewFinancial" type="checkbox" /><span>Financial add-on</span><em class="price-impact" data-price-usd="500"></em></label>
+              <label><input id="companyReview" type="checkbox" /><span>Company structural review<small>Review an existing or newly opened Thai company structure, shareholder setup, business objectives, and cleanup opportunities.</small></span><em class="price-impact" data-price-usd="1000"></em></label>
+              <label class="indent"><input id="reviewFinancial" type="checkbox" /><span>Financial add-on<small>Check submitted years, DBD/Revenue Department status, filings, and visible financial condition.</small></span><em class="price-impact" data-price-usd="500"></em></label>
               <label class="indent"><input id="reviewEnglish" type="checkbox" /><span>English version add-on</span><em class="price-impact" data-price-usd="500"></em></label>
-              <label><input data-corporate="structuralChange" type="checkbox" /><span>Directors / shareholders change</span><em class="price-impact" data-price-usd="800"></em></label>
+              <label><input data-corporate="directorChange" type="checkbox" /><span>Director change</span><em class="price-impact" data-price-usd="300"></em></label>
+              <label><input data-corporate="shareholderNoShareChange" type="checkbox" /><span>Shareholder change without share structure change</span><em class="price-impact" data-price-usd="300"></em></label>
+              <label><input data-corporate="shareholderStructureChange" type="checkbox" /><span>Shareholder change with share structure change</span><em class="price-impact" data-price-usd="500"></em></label>
+              <label><input data-corporate="addressChangeNonVat" type="checkbox" /><span>Company address change: non-VAT company</span><em class="price-impact" data-price-usd="300"></em></label>
+              <label><input data-corporate="addressChangeVat" type="checkbox" /><span>Company address change: VAT registered company</span><em class="price-impact" data-price-usd="1000"></em></label>
             </fieldset>
 
             <fieldset class="service-set">
               <legend>Documents and legalization</legend>
-              <label class="field slim">
-                <span>Legalization route</span>
-                <select id="legalizationRoute">
-                  <option value="none">No legalization service</option>
-                  <option value="corporateDocs">Corporate documents</option>
-                  <option value="certifiedTranslation">Certified translation</option>
-                  <option value="notarizedTranslation">Notarized translation</option>
-                  <option value="fullLegalization">Full legalization package</option>
-                  <option value="mofaReady">MOFA + local consulate for ready documents</option>
-                  <option value="nonStandard">Non-standard embassy / consular route</option>
-                </select>
-                <div class="price-note" id="legalizationPriceNote"></div>
+              <label><input id="docFullPackage" type="checkbox" /><span>Thai company full document package<small>Official/public package: financials, shareholder list, memorandum, certificates, affidavit, and available company filings.</small></span><em class="price-impact" data-price-usd="300"></em></label>
+              <label class="indent"><input id="docCertifiedTranslation" type="checkbox" /><span>Certified translator translation</span><em class="price-impact" data-price-usd="300"></em></label>
+              <label class="indent"><input id="docNotarizedTranslation" type="checkbox" /><span>Notary translation / notarized support</span><em class="price-impact" data-price-usd="500"></em></label>
+              <label class="indent"><input id="docCountryLegalization" type="checkbox" /><span>Country legalization via consulate<small>From $1,700. Final cost depends on the consulate and document route.</small></span><em class="price-impact" data-price-usd="1700" data-price-mode="from"></em></label>
+
+              <label class="field">
+                <span>Tax residency certificate quantity</span>
+                <input id="taxResidenceQuantity" type="text" value="0" inputmode="numeric" />
+                <small>$400 per certificate. Add quantity only if this service is needed.</small>
+                <div class="price-note" id="taxResidencePriceNote"></div>
               </label>
-              <label><input data-corporate="taxResidency" type="checkbox" /><span>Tax residency certificate</span><em class="price-impact" data-price-usd="400"></em></label>
+              <label class="indent"><input id="taxResidenceLegalization" type="checkbox" /><span>Consulate legalization for tax residency certificate<small>+$400 per certificate.</small></span><em class="price-impact" data-price-usd="400"></em></label>
+              <label><input id="deepCompanyCheck" type="checkbox" /><span>Deep company document check<small>Detailed official/public-source request and AI-assisted analysis for disputes, counterparties, journalism, or deeper risk review.</small></span><em class="price-impact" data-price-usd="2000"></em></label>
             </fieldset>
           </div>
 
           <div class="insight-panel muted">
-            Full legalization is treated as its own route. If documents are already ready, use the narrower MOFA + local consulate option instead.
+            Legalization pricing starts from the shown amount because consulate cost and route can vary by country.
           </div>
 
           <div class="subsection-heading">
@@ -252,15 +287,16 @@
           <div class="service-columns two">
             <fieldset class="service-set">
               <legend>Business strategy</legend>
-              <label><input data-consulting="reduceCosts" type="checkbox" /><span>Reduce costs</span><em class="price-impact" data-price-usd="2000" data-price-mode="from"></em></label>
-              <label><input data-consulting="newMarket" type="checkbox" /><span>New market entry</span><em class="price-impact" data-price-usd="5000"></em></label>
-              <label><input data-consulting="dueDiligence" type="checkbox" /><span>Due diligence</span><em class="price-impact" data-price-usd="2000" data-price-mode="from"></em></label>
-              <label><input data-consulting="structureStrategy" type="checkbox" /><span>Structure and strategy</span><em class="price-impact" data-price-usd="3000"></em></label>
+              <label><input data-consulting="reduceCosts" type="checkbox" /><span>Reduce costs<small>Find accounting, compliance, and process costs that can be reduced without creating tax or filing risk.</small></span><em class="price-impact" data-price-usd="2000" data-price-mode="from"></em></label>
+              <label><input data-consulting="newMarket" type="checkbox" /><span>New market entry<small>Clarify entity, tax, banking, licensing, and compliance path before spending money on expansion.</small></span><em class="price-impact" data-price-usd="5000"></em></label>
+              <label><input data-consulting="dueDiligence" type="checkbox" /><span>Due diligence<small>Corporate check before buying a company, choosing a counterparty, investing, or relying on a Thai entity.</small></span><em class="price-impact" data-price-usd="2000" data-price-mode="from"></em></label>
+              <label><input data-consulting="structureStrategy" type="checkbox" /><span>Structure and strategy<small>Shareholders, activities, tax, banking, and practical next actions in one operating plan.</small></span><em class="price-impact" data-price-usd="3000"></em></label>
             </fieldset>
 
             <fieldset class="service-set">
               <legend>Bank and compliance</legend>
-              <label><input data-consulting="bankUrgent" type="checkbox" /><span>Urgent stuck payment issue</span><em class="price-impact" data-price-usd="500"></em></label>
+              <label><input data-consulting="bankUrgent" type="checkbox" /><span>Urgent stuck payment issue<small>For blocked, frozen, pending, or compliance-held payments.</small></span><em class="price-impact" data-price-usd="500"></em></label>
+              <label><input data-consulting="bankSmall" type="checkbox" /><span>Bank login, activation, or small issue negotiation<small>For login details, account activation, or smaller bank issues without a stuck payment.</small></span><em class="price-impact" data-price-usd="300"></em></label>
               <label><input data-consulting="bankComplex" type="checkbox" /><span>Complex bank / compliance case</span><em class="price-impact custom">Custom quote</em></label>
             </fieldset>
           </div>
@@ -276,14 +312,29 @@
 
           <div class="review-grid">
             <div class="review-total-card">
-              <span>Monthly service</span>
+              <span>Monthly services</span>
               <strong id="reviewMonthlyTotal">$0</strong>
               <small id="reviewMonthlyNote">THB 0 reference</small>
             </div>
             <div class="review-total-card accent">
-              <span>One-time / annual work</span>
-              <strong id="reviewProjectTotal">$0</strong>
-              <small id="reviewProjectNote">THB 0 reference</small>
+              <span>Yearly services</span>
+              <strong id="reviewYearlyTotal">$0</strong>
+              <small id="reviewYearlyNote">THB 0 reference</small>
+            </div>
+            <div class="review-total-card">
+              <span>One-time services</span>
+              <strong id="reviewOneTimeTotal">$0</strong>
+              <small id="reviewOneTimeNote">THB 0 reference</small>
+            </div>
+            <div class="review-total-card highlight">
+              <span>Due now estimate</span>
+              <strong id="reviewDueNowTotal">$0</strong>
+              <small id="reviewDueNowNote">First month + yearly + one-time</small>
+            </div>
+            <div class="review-total-card wide accent">
+              <span>Estimated first-year total</span>
+              <strong id="reviewFirstYearTotal">$0</strong>
+              <small id="reviewFirstYearNote">Monthly x 12 + yearly + one-time</small>
             </div>
           </div>
 
@@ -299,6 +350,14 @@
               <span>Show estimate details</span>
             </button>
           </div>
+
+          <details class="estimate-details wide-estimate-details" id="estimateDetailsWide">
+            <summary>
+              <span>Estimate details</span>
+              <i data-lucide="chevron-down"></i>
+            </summary>
+            <div id="summaryBlocks" class="summary-blocks"></div>
+          </details>
         </section>
 
         <div class="step-controls" aria-label="Step navigation">
@@ -333,24 +392,35 @@
         </div>
 
         <div class="total-box">
-          <span>Monthly service</span>
+          <span>Monthly services</span>
           <strong id="monthlyGrand">$0</strong>
           <small id="monthlyGrandThb">THB 0 reference</small>
+          <small id="monthlyAnnualNote"></small>
         </div>
 
         <div class="total-box accent">
-          <span>One-time / annual work</span>
-          <strong id="projectGrand">$0</strong>
-          <small id="projectGrandThb">THB 0 reference</small>
+          <span>Yearly services</span>
+          <strong id="yearlyGrand">$0</strong>
+          <small id="yearlyGrandThb">THB 0 reference</small>
         </div>
 
-        <details class="estimate-details">
-          <summary>
-            <span>Estimate details</span>
-            <i data-lucide="chevron-down"></i>
-          </summary>
-          <div id="summaryBlocks" class="summary-blocks"></div>
-        </details>
+        <div class="total-box">
+          <span>One-time services</span>
+          <strong id="oneTimeGrand">$0</strong>
+          <small id="oneTimeGrandThb">THB 0 reference</small>
+        </div>
+
+        <div class="total-box highlight">
+          <span>Due now estimate</span>
+          <strong id="dueNowGrand">$0</strong>
+          <small id="dueNowGrandThb">THB 0 reference</small>
+        </div>
+
+        <div class="total-box accent">
+          <span>Estimated first-year total</span>
+          <strong id="firstYearGrand">$0</strong>
+          <small id="firstYearGrandThb">THB 0 reference</small>
+        </div>
 
         <div class="quote-actions">
           <button id="copySummary" class="primary-button" type="button">
