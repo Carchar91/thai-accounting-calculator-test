@@ -182,6 +182,14 @@ function setPriceImpact(selector, usd, { mode = "fixed", period = "" } = {}) {
   element.innerHTML = priceImpactMarkup(usd, { mode, period });
 }
 
+function getFiscalYears() {
+  return sanitizeInt($("#fiscalYears").value, 0, 5);
+}
+
+function hasAnnualWork() {
+  return getFiscalYears() > 0;
+}
+
 function renderPriceBadges() {
   $$("[data-price-usd]").forEach((element) => {
     const usd = Number(element.dataset.priceUsd);
@@ -202,7 +210,7 @@ function setPriceNote(selector, text, custom = false) {
 function renderDynamicPriceNotes() {
   const transactions = sanitizeInt($("#transactions").value, 0, 100000);
   const employees = sanitizeInt($("#employees").value, 0, 10000);
-  const fiscalYears = sanitizeInt($("#fiscalYears").value, 1, 5);
+  const fiscalYears = getFiscalYears();
   const backlogYears = sanitizeInt($("#backlogYears").value, 1, 5);
   const vatTransactions = sanitizeInt($("#vatTransactions").value, 0, 100000);
   const whtTransactions = sanitizeInt($("#whtTransactions").value, 0, 100000);
@@ -242,13 +250,18 @@ function renderDynamicPriceNotes() {
     setPriceNote("#payrollPriceNote", "Payroll: $0 while employees = 0");
   }
 
-  const yearEndFee = fiscalYears * 800;
-  setPriceNote(
-    "#yearEndPriceNote",
-    `Year-end report: ${priceImpactText(yearEndFee, { mode: "from" })}`,
-  );
+  if (fiscalYears === 0) {
+    setPriceNote("#yearEndPriceNote", "Year-end report: $0 while fiscal years = 0");
+  } else {
+    setPriceNote(
+      "#yearEndPriceNote",
+      `Year-end report: ${priceImpactText(fiscalYears * 800, { mode: "from" })}`,
+    );
+  }
 
-  if (auditBand.mode === "custom") {
+  if (fiscalYears === 0) {
+    setPriceNote("#auditPriceNote", "Audit: $0 until fiscal years is 1 or more");
+  } else if (auditBand.mode === "custom") {
     setPriceNote("#auditPriceNote", "Annual audit: Custom quote above 300m THB revenue", true);
   } else {
     setPriceNote(
@@ -257,10 +270,14 @@ function renderDynamicPriceNotes() {
     );
   }
 
-  setPriceNote(
-    "#catchUpPriceNote",
-    `Catch-up: ${priceImpactText(backlogYears * 1000, { mode: "from" })}`,
-  );
+  if (fiscalYears === 0) {
+    setPriceNote("#catchUpPriceNote", "Catch-up is ignored while fiscal years = 0");
+  } else {
+    setPriceNote(
+      "#catchUpPriceNote",
+      `Catch-up: ${priceImpactText(backlogYears * 1000, { mode: "from" })}`,
+    );
+  }
 
   setPriceImpact("#registeredOfficePrice", registeredOffice.usd, {
     mode: registeredOffice.mode,
@@ -351,9 +368,9 @@ function calculateMonthly() {
 }
 
 function calculateAnnual() {
-  if (!checked("#annualEnabled")) return emptyBlock("Annual accounting and audit");
+  if (!hasAnnualWork()) return emptyBlock("Annual accounting and audit");
 
-  const fiscalYears = sanitizeInt($("#fiscalYears").value, 1, 5);
+  const fiscalYears = getFiscalYears();
   const catchUpNeeded = checked("#catchUpNeeded");
   const backlogYears = catchUpNeeded ? sanitizeInt($("#backlogYears").value, 1, 5) : 0;
   const auditBand = AUDIT_BANDS[$("#revenueBand").value] || AUDIT_BANDS.zero;
@@ -589,11 +606,6 @@ function categoryNote(bucket, emptyText) {
   return bucket.customItems.length > 0 ? "Manual review required" : emptyText;
 }
 
-function setGrandTotal(amountSelector, noteSelector, bucket, emptyText) {
-  $(amountSelector).textContent = topAmountLabel(bucket);
-  $(noteSelector).textContent = categoryNote(bucket, emptyText);
-}
-
 function renderBlock(block) {
   if (!block.enabled) {
     return `
@@ -675,8 +687,9 @@ function renderInsights(monthly, annual) {
   `;
 
   const annualNotes = [];
-  if (!checked("#annualEnabled")) {
-    annualNotes.push("Turn this on if the company needs annual financial statements, audit, or cleanup of past accounting.");
+  if (!hasAnnualWork()) {
+    annualNotes.push("Fiscal years is 0, so year-end report, annual audit, and catch-up are not included.");
+    annualNotes.push("Set fiscal years to 1 or more if the company needs annual financial statements, audit, or cleanup.");
   } else {
     annualNotes.push("The client sees one annual estimate, while the details show year-end report, audit, and catch-up separately.");
     if (checked("#catchUpNeeded")) {
@@ -725,21 +738,16 @@ function syncDependentControls() {
   const taxResidenceQuantity = sanitizeInt($("#taxResidenceQuantity").value, 0, 100);
   $("#taxResidenceLegalization").disabled = taxResidenceQuantity === 0;
   if (taxResidenceQuantity === 0) $("#taxResidenceLegalization").checked = false;
+
+  const annualWork = hasAnnualWork();
+  $("#catchUpNeeded").disabled = !annualWork;
+  $("#backlogYears").disabled = !annualWork || !checked("#catchUpNeeded");
+  if (!annualWork) {
+    $("#catchUpNeeded").checked = false;
+  }
 }
 
 function renderSummary(blocks) {
-  const totals = calculateTotals(blocks);
-
-  setGrandTotal("#monthlyGrand", "#monthlyGrandThb", totals.monthly, "No monthly service selected");
-  $("#monthlyAnnualNote").textContent =
-    totals.monthly.total > 0
-      ? `Annualized: ${topAmountLabel({ ...totals.monthly, total: totals.monthly.total * 12 })} incl. VAT`
-      : "";
-  setGrandTotal("#yearlyGrand", "#yearlyGrandThb", totals.yearly, "No yearly services selected");
-  setGrandTotal("#oneTimeGrand", "#oneTimeGrandThb", totals.oneTime, "No one-time services selected");
-  setGrandTotal("#dueNowGrand", "#dueNowGrandThb", totals.dueNow, "Nothing due yet");
-  setGrandTotal("#firstYearGrand", "#firstYearGrandThb", totals.firstYear, "Nothing selected");
-
   $("#summaryBlocks").innerHTML = blocks.map(renderBlock).join("");
   renderReview(blocks);
 }
@@ -856,7 +864,7 @@ function showStep(index, shouldScroll = true) {
   $("#stepBack").disabled = currentStepIndex === 0;
   $("#stepStatus").textContent = `Step ${currentStepIndex + 1} of ${STEPS.length}`;
   $("#stepHint").textContent = step.title;
-  $("#stepNext").querySelector("span").textContent = nextStep ? `Next: ${nextStep.next}` : "Request final quote";
+  $("#stepNext").querySelector("span").textContent = nextStep ? `Next: ${step.next}` : "Request final quote";
   $("#stepSkip").hidden = currentStepIndex === STEPS.length - 1;
 
   if (shouldScroll) {
@@ -871,12 +879,12 @@ function update() {
   $("#employees").value = sanitizeInt($("#employees").value, 0, 10000);
   $("#vatTransactions").value = sanitizeInt($("#vatTransactions").value, 0, 100000);
   $("#whtTransactions").value = sanitizeInt($("#whtTransactions").value, 0, 100000);
-  $("#fiscalYears").value = sanitizeInt($("#fiscalYears").value, 1, 5);
+  $("#fiscalYears").value = getFiscalYears();
   $("#backlogYears").value = sanitizeInt($("#backlogYears").value, 1, 5);
   $("#taxResidenceQuantity").value = sanitizeInt($("#taxResidenceQuantity").value, 0, 100);
   $("#fxRate").value = getFxRate();
 
-  $("#backlogYearsField").hidden = !checked("#catchUpNeeded") || !checked("#annualEnabled");
+  $("#backlogYearsField").hidden = !checked("#catchUpNeeded") || !hasAnnualWork();
   syncDependentControls();
   renderPriceBadges();
   renderDynamicPriceNotes();
@@ -903,8 +911,7 @@ function resetCalculator() {
   $("#vendorWht").checked = false;
   $("#whtTransactions").value = 50;
   $("#rushHandling").checked = false;
-  $("#annualEnabled").checked = false;
-  $("#fiscalYears").value = 1;
+  $("#fiscalYears").value = 0;
   $("#revenueBand").value = "zero";
   $("#catchUpNeeded").checked = false;
   $("#backlogYears").value = 1;
@@ -948,7 +955,7 @@ function clearCurrentStepSelections() {
   }
 
   if (currentStepIndex === 1) {
-    $("#annualEnabled").checked = false;
+    $("#fiscalYears").value = 0;
     $("#catchUpNeeded").checked = false;
     $("#backlogYears").value = 1;
   }
@@ -980,16 +987,6 @@ function clearCurrentStepSelections() {
 }
 
 function bindEvents() {
-  ["#fiscalYears", "#revenueBand", "#catchUpNeeded", "#backlogYears"].forEach((selector) => {
-    const element = $(selector);
-    element.addEventListener("input", () => {
-      $("#annualEnabled").checked = true;
-    });
-    element.addEventListener("change", () => {
-      $("#annualEnabled").checked = true;
-    });
-  });
-
   $$("input, select").forEach((element) => {
     element.addEventListener("input", update);
     element.addEventListener("change", update);
@@ -1015,12 +1012,12 @@ function bindEvents() {
       showStep(currentStepIndex + 1);
       return;
     }
-    $(".estimate-panel").scrollIntoView({ behavior: "smooth", block: "start" });
+    $("#quoteForm").scrollIntoView({ behavior: "smooth", block: "start" });
     $("#contactName").focus({ preventScroll: true });
   });
 
   $("#reviewQuoteButton").addEventListener("click", () => {
-    $(".estimate-panel").scrollIntoView({ behavior: "smooth", block: "start" });
+    $("#quoteForm").scrollIntoView({ behavior: "smooth", block: "start" });
     $("#contactName").focus({ preventScroll: true });
   });
 
@@ -1034,6 +1031,14 @@ function bindEvents() {
   });
 
   $("#resetButton").addEventListener("click", resetCalculator);
+
+  $("#skipYearEndButton").addEventListener("click", () => {
+    $("#fiscalYears").value = 0;
+    $("#catchUpNeeded").checked = false;
+    $("#backlogYears").value = 1;
+    update();
+    showStep(2);
+  });
 
   $("#copySummary").addEventListener("click", async () => {
     const text = buildTextSummary(lastBlocks);

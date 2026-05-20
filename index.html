@@ -4,9 +4,9 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Thai Accounting Calculator</title>
-    <link rel="stylesheet" href="./styles.css?v=20260520-pricing-summary" />
+    <link rel="stylesheet" href="./styles.css?v=20260520-final-review" />
     <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js" defer></script>
-    <script src="./app.js?v=20260520-pricing-summary" defer></script>
+    <script src="./app.js?v=20260520-final-review" defer></script>
   </head>
   <body>
     <header class="app-header">
@@ -154,17 +154,17 @@
               <p class="eyebrow">Step 2 of 4</p>
               <h2>Year-end report and audit</h2>
             </div>
-            <label class="switch">
-              <input id="annualEnabled" type="checkbox" />
-              <span>Include year-end work</span>
-            </label>
+            <button id="skipYearEndButton" class="secondary-button" type="button">
+              <i data-lucide="skip-forward"></i>
+              <span>I don't need Year-end report and audit</span>
+            </button>
           </div>
 
           <div class="control-grid">
             <label class="field">
               <span>Fiscal years to close</span>
-              <input id="fiscalYears" type="text" value="1" inputmode="numeric" />
-              <small>Use more than one if previous years are still not closed.</small>
+              <input id="fiscalYears" type="text" value="0" inputmode="numeric" />
+              <small>Leave 0 if the company does not need annual financial statements, audit, or cleanup. Set 1+ to include year-end work.</small>
               <div class="price-note" id="yearEndPriceNote"></div>
             </label>
 
@@ -308,6 +308,16 @@
               <p class="eyebrow">Step 4 of 4</p>
               <h2>Review your estimate</h2>
             </div>
+            <button id="resetButton" class="icon-button" type="button" title="Reset calculator" aria-label="Reset calculator">
+              <i data-lucide="rotate-ccw"></i>
+            </button>
+          </div>
+
+          <div class="summary-head final-summary-head">
+            <div>
+              <p class="eyebrow">Live estimate</p>
+              <h2>Your estimate</h2>
+            </div>
           </div>
 
           <div class="review-grid">
@@ -358,69 +368,6 @@
             </summary>
             <div id="summaryBlocks" class="summary-blocks"></div>
           </details>
-        </section>
-
-        <div class="step-controls" aria-label="Step navigation">
-          <button id="stepBack" class="secondary-button" type="button">
-            <i data-lucide="arrow-left"></i>
-            <span>Back</span>
-          </button>
-          <div class="step-status">
-            <strong id="stepStatus">Step 1 of 4</strong>
-            <span id="stepHint">Monthly accounting</span>
-          </div>
-          <button id="stepSkip" class="secondary-button" type="button">
-            <i data-lucide="skip-forward"></i>
-            <span>Skip / not needed</span>
-          </button>
-          <button id="stepNext" class="primary-button" type="button">
-            <span>Next: Year-end</span>
-            <i data-lucide="arrow-right"></i>
-          </button>
-        </div>
-      </section>
-
-      <aside class="estimate-panel" aria-label="Estimate summary">
-        <div class="summary-head">
-          <div>
-            <p class="eyebrow">Live estimate</p>
-            <h2>Your estimate</h2>
-          </div>
-          <button id="resetButton" class="icon-button" type="button" title="Reset calculator" aria-label="Reset calculator">
-            <i data-lucide="rotate-ccw"></i>
-          </button>
-        </div>
-
-        <div class="total-box">
-          <span>Monthly services</span>
-          <strong id="monthlyGrand">$0</strong>
-          <small id="monthlyGrandThb">THB 0 reference</small>
-          <small id="monthlyAnnualNote"></small>
-        </div>
-
-        <div class="total-box accent">
-          <span>Yearly services</span>
-          <strong id="yearlyGrand">$0</strong>
-          <small id="yearlyGrandThb">THB 0 reference</small>
-        </div>
-
-        <div class="total-box">
-          <span>One-time services</span>
-          <strong id="oneTimeGrand">$0</strong>
-          <small id="oneTimeGrandThb">THB 0 reference</small>
-        </div>
-
-        <div class="total-box highlight">
-          <span>Due now estimate</span>
-          <strong id="dueNowGrand">$0</strong>
-          <small id="dueNowGrandThb">THB 0 reference</small>
-        </div>
-
-        <div class="total-box accent">
-          <span>Estimated first-year total</span>
-          <strong id="firstYearGrand">$0</strong>
-          <small id="firstYearGrandThb">THB 0 reference</small>
-        </div>
 
         <div class="quote-actions">
           <button id="copySummary" class="primary-button" type="button">
@@ -473,7 +420,27 @@
           <p id="quoteStatus" role="status" aria-live="polite"></p>
           <textarea id="quoteOutput" class="quote-output" rows="8" readonly hidden></textarea>
         </form>
-      </aside>
+        </section>
+
+        <div class="step-controls" aria-label="Step navigation">
+          <button id="stepBack" class="secondary-button" type="button">
+            <i data-lucide="arrow-left"></i>
+            <span>Back</span>
+          </button>
+          <div class="step-status">
+            <strong id="stepStatus">Step 1 of 4</strong>
+            <span id="stepHint">Monthly accounting</span>
+          </div>
+          <button id="stepSkip" class="secondary-button" type="button">
+            <i data-lucide="skip-forward"></i>
+            <span>Skip / not needed</span>
+          </button>
+          <button id="stepNext" class="primary-button" type="button">
+            <span>Next: Year-end</span>
+            <i data-lucide="arrow-right"></i>
+          </button>
+        </div>
+      </section>
     </main>
   </body>
 </html>

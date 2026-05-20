@@ -135,9 +135,9 @@ button {
 
 .app-shell {
   display: grid;
-  grid-template-columns: minmax(0, 640px) minmax(320px, 360px);
+  grid-template-columns: minmax(0, 1fr);
   gap: 24px;
-  max-width: 1200px;
+  max-width: 1080px;
   margin: 0 auto;
   padding: 24px clamp(18px, 4vw, 36px) 56px;
 }
@@ -445,6 +445,11 @@ input[type="checkbox"] {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
+  margin-bottom: 14px;
+}
+
+.final-summary-head {
+  margin-top: 4px;
   margin-bottom: 14px;
 }
 
@@ -756,17 +761,6 @@ button:focus-visible {
   padding: 12px;
   border-style: dashed;
   box-shadow: none;
-}
-
-.estimate-panel {
-  position: sticky;
-  top: 18px;
-  align-self: start;
-  padding: 22px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  box-shadow: var(--shadow-strong);
 }
 
 .icon-button {
@@ -1095,16 +1089,6 @@ button:focus-visible {
     grid-template-columns: 1fr;
   }
 
-  .estimate-panel {
-    position: static;
-  }
-
-  .estimate-panel {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-  }
-
   .summary-head,
   .estimate-details,
   .quote-actions,
@@ -1163,11 +1147,6 @@ button:focus-visible {
   }
 
   .step-controls {
-    grid-template-columns: 1fr;
-  }
-
-  .estimate-panel {
-    padding: 14px;
     grid-template-columns: 1fr;
   }
 
